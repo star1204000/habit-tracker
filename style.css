@@ -124,3 +124,17 @@ header {
   font-size: 15px; background: var(--bg-primary); color: var(--text-primary); outline: none;
 }
 .modal-input:focus { border-color: var(--accent); }
+
+/* Stats */
+.stats-cards { display: flex; gap: 10px; margin-bottom: 20px; }
+.stat-card { flex: 1; text-align: center; padding: 16px 8px; background: var(--bg-tertiary); border-radius: 10px; }
+.stat-value { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+.stat-label { font-size: 11px; color: var(--text-muted); }
+
+.cal-section { margin-top: 4px; }
+.cal-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.cal-weekday { font-size: 11px; color: var(--text-muted); padding: 6px 0; }
+.cal-day { font-size: 13px; padding: 8px 0; border-radius: 50%; }
+.cal-day.checked { background: var(--accent); color: var(--accent-text); }
+.cal-day.today { font-weight: 700; text-decoration: underline; }

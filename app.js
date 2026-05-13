@@ -306,7 +306,55 @@ function claimReward() {
   }
 }
 
-function renderStats(container) { container.innerHTML = ''; }
+// ===== Stats Page =====
+function renderStats(container) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const monthStats = Store.getMonthStats(year, month);
+  const totalDays = Store.getTotalActiveDays();
+  const streak = Store.getActiveStreak();
+
+  // Build calendar grid
+  const firstDay = new Date(year, month - 1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const todayStr = now.toISOString().slice(0, 10);
+  const weekHeaders = ['日', '一', '二', '三', '四', '五', '六'];
+
+  let calendarHtml = '<div class="cal-grid">';
+  weekHeaders.forEach(w => { calendarHtml += `<div class="cal-weekday">${w}</div>`; });
+  for (let i = 0; i < firstDay; i++) { calendarHtml += '<div></div>'; }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const data = Store.get().checkins[dateStr];
+    const checked = data && data.length > 0;
+    const isToday = dateStr === todayStr;
+    const dayClass = 'cal-day' + (checked ? ' checked' : '') + (isToday ? ' today' : '');
+    calendarHtml += `<div class="${dayClass}">${day}</div>`;
+  }
+  calendarHtml += '</div>';
+
+  container.innerHTML = `
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-value">${streak}</div>
+        <div class="stat-label">当前连续</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${monthStats.rate}%</div>
+        <div class="stat-label">本月完成</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${totalDays}</div>
+        <div class="stat-label">总打卡天数</div>
+      </div>
+    </div>
+    <div class="cal-section">
+      <div class="cal-title">${year}年${month}月</div>
+      ${calendarHtml}
+    </div>
+  `;
+}
 // ===== Habits Page =====
 function renderHabits(container) {
   const data = Store.get();
