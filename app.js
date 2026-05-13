@@ -230,8 +230,82 @@ function renderPage(page) {
   else if (page === 'settings') renderSettings(container);
 }
 
-// Stubs — will be implemented in later tasks
-function renderToday(container) { container.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-muted);">今日打卡 — 加载中...</div>'; }
+// ===== Today Page =====
+function renderToday(container) {
+  const data = Store.get();
+  const today = new Date().toISOString().slice(0, 10);
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+  const d = new Date();
+  const dateStr = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${weekdays[d.getDay()]}`;
+  const quote = getRandomQuote(data.quotes);
+  const streak = Store.getActiveStreak();
+  const r = data.reward;
+
+  let habitsHtml = '';
+  if (data.habits.length === 0) {
+    habitsHtml = '<div style="text-align:center;padding:40px 0;color:var(--text-muted);font-size:14px;">还没有习惯，去"习惯"页面添加吧</div>';
+  } else {
+    data.habits.forEach(h => {
+      const checked = Store.isChecked(h.id, today);
+      const hStreak = Store.getHabitStreak(h.id);
+      habitsHtml += `
+        <div class="habit-item">
+          <div class="habit-info">
+            <div class="habit-name">${h.name}</div>
+            <div class="habit-streak">🔥 连续 ${hStreak} 天</div>
+          </div>
+          <div class="habit-check ${checked ? 'checked' : ''}" data-id="${h.id}">
+            ${checked ? '✓' : ''}
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  let rewardHtml = '';
+  if (r.locked && r.name) {
+    const progress = Math.min(streak / r.targetDays * 100, 100);
+    rewardHtml = `
+      <div class="reward-section">
+        <div class="reward-header">
+          <span>🎁 奖励进度</span>
+          <span>${streak} / ${r.targetDays} 天</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <div class="reward-desc">连续打卡 ${r.targetDays} 天 → ${r.name}</div>
+        ${streak >= r.targetDays ? '<button class="btn-primary" onclick="claimReward()" style="margin-top:8px;">🎉 领取奖励</button>' : ''}
+      </div>
+    `;
+  } else if (!r.locked) {
+    rewardHtml = '<div class="reward-section" style="color:var(--text-muted);font-size:13px;text-align:center;padding:12px;">去"奖励"页面设置你的第一个奖励目标</div>';
+  }
+
+  container.innerHTML = `
+    <div class="today-header">
+      <div class="today-date">${dateStr}</div>
+      <div class="today-quote">"${quote}"</div>
+    </div>
+    <div class="habits-list">${habitsHtml}</div>
+    ${rewardHtml}
+  `;
+
+  // Event listeners
+  container.querySelectorAll('.habit-check').forEach(el => {
+    el.addEventListener('click', function() {
+      const id = this.dataset.id;
+      Store.toggleCheckin(id, today);
+      renderToday(container);
+    });
+  });
+}
+
+function claimReward() {
+  if (Store.claimReward()) {
+    showToast('🎉 奖励已领取！');
+    renderPage('today');
+  }
+}
+
 function renderStats(container) { container.innerHTML = ''; }
 function renderHabits(container) { container.innerHTML = ''; }
 function renderRewards(container) { container.innerHTML = ''; }
