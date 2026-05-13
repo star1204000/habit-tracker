@@ -307,7 +307,97 @@ function claimReward() {
 }
 
 function renderStats(container) { container.innerHTML = ''; }
-function renderHabits(container) { container.innerHTML = ''; }
+// ===== Habits Page =====
+function renderHabits(container) {
+  const data = Store.get();
+  let listHtml = '';
+  if (data.habits.length === 0) {
+    listHtml = '<div style="text-align:center;padding:40px 0;color:var(--text-muted);font-size:14px;">还没有习惯，点击下方添加</div>';
+  } else {
+    data.habits.forEach(h => {
+      listHtml += `
+        <div class="habit-mgmt-item">
+          <span>${h.name}</span>
+          <div class="habit-mgmt-actions">
+            <button class="btn-icon" onclick="editHabit('${h.id}')">✎</button>
+            <button class="btn-icon btn-danger-icon" onclick="deleteHabit('${h.id}')">✕</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  container.innerHTML = `
+    <div class="habit-mgmt-list">${listHtml}</div>
+    <button class="btn-primary" style="margin-top:16px;" onclick="showAddHabitModal()">+ 添加新习惯</button>
+  `;
+}
+
+function showAddHabitModal() {
+  showModal(`
+    <h3 style="margin-bottom:16px;font-size:17px;">添加新习惯</h3>
+    <input id="habit-input" class="modal-input" placeholder="输入习惯名称..." maxlength="30" autofocus>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn-primary" style="flex:1;" onclick="confirmAddHabit()">确定</button>
+      <button class="btn-primary" style="flex:1;background:var(--bg-tertiary);color:var(--text-primary);" onclick="closeModal()">取消</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('habit-input').focus(), 100);
+}
+
+function confirmAddHabit() {
+  const input = document.getElementById('habit-input');
+  const name = input.value.trim();
+  if (!name) { showToast('请输入习惯名称'); return; }
+  Store.addHabit(name);
+  closeModal();
+  renderPage('habits');
+  showToast('习惯已添加');
+}
+
+function editHabit(id) {
+  const h = Store.get().habits.find(h => h.id === id);
+  if (!h) return;
+  showModal(`
+    <h3 style="margin-bottom:16px;font-size:17px;">编辑习惯</h3>
+    <input id="habit-input" class="modal-input" value="${h.name}" maxlength="30" autofocus>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn-primary" style="flex:1;" onclick="confirmEditHabit('${id}')">保存</button>
+      <button class="btn-primary" style="flex:1;background:var(--bg-tertiary);color:var(--text-primary);" onclick="closeModal()">取消</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('habit-input').focus(), 100);
+}
+
+function confirmEditHabit(id) {
+  const input = document.getElementById('habit-input');
+  const name = input.value.trim();
+  if (!name) { showToast('请输入习惯名称'); return; }
+  Store.updateHabit(id, name);
+  closeModal();
+  renderPage('habits');
+  showToast('习惯已更新');
+}
+
+function deleteHabit(id) {
+  const h = Store.get().habits.find(h => h.id === id);
+  if (!h) return;
+  showModal(`
+    <h3 style="margin-bottom:12px;font-size:17px;">删除习惯</h3>
+    <p style="color:var(--text-secondary);font-size:14px;">确定删除「${h.name}」吗？打卡记录也会被清除。</p>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn-primary" style="flex:1;background:#e74c3c;" onclick="confirmDeleteHabit('${id}')">删除</button>
+      <button class="btn-primary" style="flex:1;background:var(--bg-tertiary);color:var(--text-primary);" onclick="closeModal()">取消</button>
+    </div>
+  `);
+}
+
+function confirmDeleteHabit(id) {
+  Store.deleteHabit(id);
+  closeModal();
+  renderPage('habits');
+  showToast('习惯已删除');
+}
 function renderRewards(container) { container.innerHTML = ''; }
 function renderSettings(container) { container.innerHTML = ''; }
 
