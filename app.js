@@ -236,7 +236,34 @@ function renderStats(container) { container.innerHTML = ''; }
 function renderHabits(container) { container.innerHTML = ''; }
 function renderRewards(container) { container.innerHTML = ''; }
 function renderSettings(container) { container.innerHTML = ''; }
-function applyTheme(mode) {}
+
+// ===== Theme =====
+function applyTheme(mode) {
+  const html = document.documentElement;
+  const meta = document.getElementById('theme-color');
+  if (mode === 'dark') {
+    html.setAttribute('data-theme', 'dark');
+    if (meta) meta.content = '#1a1a1a';
+  } else if (mode === 'light') {
+    html.removeAttribute('data-theme');
+    if (meta) meta.content = '#fafafa';
+  } else { // system
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (prefersDark) {
+      html.setAttribute('data-theme', 'dark');
+      if (meta) meta.content = '#1a1a1a';
+    } else {
+      html.removeAttribute('data-theme');
+      if (meta) meta.content = '#fafafa';
+    }
+  }
+}
+
+// Listen for system theme changes
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  const s = Store.get().settings.theme;
+  if (s === 'system') applyTheme('system');
+});
 
 // ===== Init =====
 function init() {
