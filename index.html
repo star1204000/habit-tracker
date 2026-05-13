@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#fafafa" id="theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <title>习惯打卡</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- App shell -->
+  <div id="app">
+    <header id="app-header">
+      <div id="page-title">今日</div>
+    </header>
+    <main id="page-content"></main>
+    <nav id="bottom-nav">
+      <div class="nav-item active" data-page="today">
+        <span class="nav-icon">◉</span>
+        <span class="nav-label">今日</span>
+      </div>
+      <div class="nav-item" data-page="stats">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">统计</span>
+      </div>
+      <div class="nav-item" data-page="habits">
+        <span class="nav-icon">☰</span>
+        <span class="nav-label">习惯</span>
+      </div>
+      <div class="nav-item" data-page="rewards">
+        <span class="nav-icon">★</span>
+        <span class="nav-label">奖励</span>
+      </div>
+      <div class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">设置</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal overlay -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box">
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="hidden"></div>
+
+  <script src="quotes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
