@@ -51,7 +51,7 @@ const BUILTIN_QUOTES = [
   "心之所向，素履以往。"
 ];
 
-function getRandomQuote(quotes) {
-  const all = [...BUILTIN_QUOTES, ...quotes];
+function getRandomQuote(extraQuotes) {
+  const all = [...BUILTIN_QUOTES, ...extraQuotes];
   return all.length > 0 ? all[Math.floor(Math.random() * all.length)] : '';
 }

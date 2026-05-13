@@ -1,10 +1,10 @@
 // ===== Data Store =====
 const Store = {
   _data: null,
-  _dirty: false,
 
   load() {
-    const raw = localStorage.getItem('habitTracker');
+    let raw;
+    try { raw = localStorage.getItem('habitTracker'); } catch(e) { raw = null; }
     if (raw) {
       try { this._data = JSON.parse(raw); } catch(e) { this._data = null; }
     }
@@ -22,7 +22,7 @@ const Store = {
   },
 
   save() {
-    localStorage.setItem('habitTracker', JSON.stringify(this._data));
+    try { localStorage.setItem('habitTracker', JSON.stringify(this._data)); } catch(e) {}
   },
 
   get() { return this._data; }
@@ -50,7 +50,6 @@ function showToast(msg) {
 }
 
 // ===== Page Router =====
-const pages = ['today', 'stats', 'habits', 'rewards', 'settings'];
 let currentPage = 'today';
 
 function navigateTo(page) {
@@ -78,11 +77,11 @@ function renderPage(page) {
 }
 
 // Stubs — will be implemented in later tasks
-function renderToday(c) { c.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-muted);">今日打卡 — 加载中...</div>'; }
-function renderStats(c) { c.innerHTML = ''; }
-function renderHabits(c) { c.innerHTML = ''; }
-function renderRewards(c) { c.innerHTML = ''; }
-function renderSettings(c) { c.innerHTML = ''; }
+function renderToday(container) { container.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-muted);">今日打卡 — 加载中...</div>'; }
+function renderStats(container) { container.innerHTML = ''; }
+function renderHabits(container) { container.innerHTML = ''; }
+function renderRewards(container) { container.innerHTML = ''; }
+function renderSettings(container) { container.innerHTML = ''; }
 function applyTheme(mode) {}
 
 // ===== Init =====
