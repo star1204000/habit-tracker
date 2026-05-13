@@ -25,7 +25,161 @@ const Store = {
     try { localStorage.setItem('habitTracker', JSON.stringify(this._data)); } catch(e) {}
   },
 
-  get() { return this._data; }
+  get() { return this._data; },
+
+  // Habits
+  addHabit(name) {
+    const habit = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name.trim(),
+      createdAt: new Date().toISOString().slice(0, 10),
+      sortOrder: this._data.habits.length
+    };
+    this._data.habits.push(habit);
+    this.save();
+    return habit;
+  },
+
+  updateHabit(id, name) {
+    const h = this._data.habits.find(h => h.id === id);
+    if (h) { h.name = name.trim(); this.save(); }
+  },
+
+  deleteHabit(id) {
+    this._data.habits = this._data.habits.filter(h => h.id !== id);
+    Object.keys(this._data.checkins).forEach(date => {
+      this._data.checkins[date] = this._data.checkins[date].filter(hid => hid !== id);
+    });
+    this.save();
+  },
+
+  // Check-ins
+  toggleCheckin(habitId, date) {
+    if (!this._data.checkins[date]) this._data.checkins[date] = [];
+    const idx = this._data.checkins[date].indexOf(habitId);
+    if (idx === -1) {
+      this._data.checkins[date].push(habitId);
+    } else {
+      this._data.checkins[date].splice(idx, 1);
+    }
+    this.save();
+  },
+
+  isChecked(habitId, date) {
+    return this._data.checkins[date] && this._data.checkins[date].includes(habitId);
+  },
+
+  // Per-habit streak
+  getHabitStreak(habitId) {
+    let streak = 0;
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    const today = d.toISOString().slice(0, 10);
+    if (!this.isChecked(habitId, today)) {
+      d.setDate(d.getDate() - 1);
+    }
+    while (true) {
+      const dateStr = d.toISOString().slice(0, 10);
+      if (this.isChecked(habitId, dateStr)) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else break;
+    }
+    return streak;
+  },
+
+  // Overall active streak (for rewards) — any habit checked = active day
+  getActiveStreak() {
+    let streak = 0;
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    const today = d.toISOString().slice(0, 10);
+    const todayActive = this._data.checkins[today] && this._data.checkins[today].length > 0;
+    if (!todayActive) {
+      d.setDate(d.getDate() - 1);
+    }
+    while (true) {
+      const dateStr = d.toISOString().slice(0, 10);
+      const arr = this._data.checkins[dateStr];
+      if (arr && arr.length > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else break;
+    }
+    return streak;
+  },
+
+  // Monthly stats
+  getMonthStats(year, month) {
+    const m = String(month).padStart(2, '0');
+    let checkedDays = 0, totalDays = 0;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${m}-${String(day).padStart(2, '0')}`;
+      const arr = this._data.checkins[dateStr];
+      if (arr && arr.length > 0) checkedDays++;
+      if (dateStr <= todayStr) totalDays++;
+    }
+    return { checkedDays, totalDays, rate: totalDays > 0 ? Math.round(checkedDays / totalDays * 100) : 0 };
+  },
+
+  // Total active days (any habit)
+  getTotalActiveDays() {
+    return Object.values(this._data.checkins).filter(arr => arr.length > 0).length;
+  },
+
+  // Reward
+  setReward(targetDays, name) {
+    this._data.reward = { targetDays, name: name.trim(), locked: true };
+    this.save();
+  },
+
+  claimReward() {
+    const r = this._data.reward;
+    if (r.locked && this.getActiveStreak() >= r.targetDays) {
+      this._data.rewardHistory.push({
+        targetDays: r.targetDays,
+        name: r.name,
+        achievedAt: new Date().toISOString().slice(0, 10)
+      });
+      this._data.reward = { targetDays: 7, name: '', locked: false };
+      this.save();
+      return true;
+    }
+    return false;
+  },
+
+  // Quotes
+  addQuote(text) {
+    this._data.quotes.push(text.trim());
+    this.save();
+  },
+
+  deleteQuote(index) {
+    this._data.quotes.splice(index, 1);
+    this.save();
+  },
+
+  // Settings
+  updateSetting(key, value) {
+    this._data.settings[key] = value;
+    this.save();
+    if (key === 'theme') applyTheme(value);
+  },
+
+  // Export
+  exportData() {
+    return JSON.stringify(this._data, null, 2);
+  },
+
+  // Reset
+  resetAll() {
+    localStorage.removeItem('habitTracker');
+    this._data = null;
+    this.load();
+    this.save();
+  }
 };
 
 // ===== Modal =====
