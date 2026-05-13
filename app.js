@@ -513,7 +513,130 @@ function confirmSetReward() {
   renderPage('rewards');
   showToast('奖励已设置，完成前不可修改');
 }
-function renderSettings(container) { container.innerHTML = ''; }
+// ===== Settings Page =====
+function renderSettings(container) {
+  const data = Store.get();
+  const themeMap = { system: '跟随系统', light: '浅色', dark: '深色' };
+
+  container.innerHTML = `
+    <div class="settings-list">
+      <div class="setting-item" onclick="showThemeModal()">
+        <span>主题模式</span>
+        <span class="setting-value">${themeMap[data.settings.theme]} 〉</span>
+      </div>
+      <div class="setting-item" onclick="showQuotesModal()">
+        <span>名言库管理</span>
+        <span class="setting-value">${BUILTIN_QUOTES.length + data.quotes.length} 条 〉</span>
+      </div>
+      <div class="setting-item" onclick="exportData()">
+        <span>导出数据</span>
+        <span class="setting-value">〉</span>
+      </div>
+      <div class="setting-item" onclick="showResetModal()" style="color:#e74c3c;">
+        <span>重置所有数据</span>
+        <span class="setting-value">〉</span>
+      </div>
+      <div class="setting-item" style="border:none;">
+        <span>关于</span>
+        <span class="setting-value">v1.0.0</span>
+      </div>
+    </div>
+  `;
+}
+
+function showThemeModal() {
+  const current = Store.get().settings.theme;
+  showModal(`
+    <h3 style="margin-bottom:16px;font-size:17px;">主题模式</h3>
+    <div class="theme-options">
+      <div class="theme-option ${current === 'system' ? 'active' : ''}" onclick="selectTheme('system')">
+        <div class="theme-dot" style="background:linear-gradient(135deg,#fff 50%,#1a1a1a 50%);border:1px solid #ccc;"></div>
+        <span>跟随系统</span>
+      </div>
+      <div class="theme-option ${current === 'light' ? 'active' : ''}" onclick="selectTheme('light')">
+        <div class="theme-dot" style="background:#fff;border:1px solid #ccc;"></div>
+        <span>浅色</span>
+      </div>
+      <div class="theme-option ${current === 'dark' ? 'active' : ''}" onclick="selectTheme('dark')">
+        <div class="theme-dot" style="background:#1a1a1a;"></div>
+        <span>深色</span>
+      </div>
+    </div>
+    <button class="btn-primary" style="margin-top:16px;" onclick="closeModal()">关闭</button>
+  `);
+}
+
+function selectTheme(mode) {
+  Store.updateSetting('theme', mode);
+  showThemeModal();
+  showToast('主题已切换');
+}
+
+function showQuotesModal() {
+  const data = Store.get();
+  let listHtml = '';
+  BUILTIN_QUOTES.forEach(q => {
+    listHtml += `<div class="quote-item"><span class="quote-text">${q}</span></div>`;
+  });
+  data.quotes.forEach((q, i) => {
+    listHtml += `<div class="quote-item"><span class="quote-text">${q}</span><button class="btn-icon btn-danger-icon" onclick="deleteCustomQuote(${i})">✕</button></div>`;
+  });
+
+  showModal(`
+    <h3 style="margin-bottom:12px;font-size:17px;">名言库 (${BUILTIN_QUOTES.length + data.quotes.length} 条)</h3>
+    <div style="max-height:300px;overflow-y:auto;margin-bottom:12px;">${listHtml}</div>
+    <div style="display:flex;gap:8px;">
+      <input id="quote-input" class="modal-input" placeholder="添加自定义名言..." maxlength="100">
+      <button class="btn-primary" style="flex-shrink:0;padding:12px 16px;width:auto;" onclick="confirmAddQuote()">添加</button>
+    </div>
+    <button class="btn-primary" style="margin-top:8px;background:var(--bg-tertiary);color:var(--text-primary);" onclick="closeModal()">关闭</button>
+  `);
+}
+
+function confirmAddQuote() {
+  const input = document.getElementById('quote-input');
+  const text = input.value.trim();
+  if (!text) { showToast('请输入名言'); return; }
+  Store.addQuote(text);
+  showQuotesModal();
+  showToast('名言已添加');
+}
+
+function deleteCustomQuote(index) {
+  Store.deleteQuote(index);
+  showQuotesModal();
+  showToast('名言已删除');
+}
+
+function exportData() {
+  const json = Store.exportData();
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `习惯打卡数据_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出');
+}
+
+function showResetModal() {
+  showModal(`
+    <h3 style="margin-bottom:12px;font-size:17px;color:#e74c3c;">重置所有数据</h3>
+    <p style="color:var(--text-secondary);font-size:14px;">此操作将清除所有习惯、打卡记录和设置，不可恢复。确定要重置吗？</p>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn-primary" style="flex:1;background:#e74c3c;" onclick="confirmReset()">确定重置</button>
+      <button class="btn-primary" style="flex:1;background:var(--bg-tertiary);color:var(--text-primary);" onclick="closeModal()">取消</button>
+    </div>
+  `);
+}
+
+function confirmReset() {
+  Store.resetAll();
+  closeModal();
+  navigateTo('today');
+  showToast('数据已重置');
+}
 
 // ===== Theme =====
 function applyTheme(mode) {

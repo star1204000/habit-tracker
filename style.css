@@ -145,3 +145,24 @@ header {
 .reward-locked-note { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 .reward-history-item { background: var(--bg-tertiary); padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 6px; }
 .reward-date { float: right; color: var(--text-muted); font-size: 11px; }
+
+/* Settings */
+.settings-list { background: var(--bg-secondary); border-radius: 10px; overflow: hidden; }
+.setting-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 14px; cursor: pointer;
+}
+.setting-value { color: var(--text-muted); font-size: 13px; }
+
+/* Theme options */
+.theme-options { display: flex; gap: 10px; }
+.theme-option {
+  flex: 1; text-align: center; padding: 14px 8px; border: 2px solid var(--border-color);
+  border-radius: 10px; cursor: pointer; font-size: 13px; transition: border-color 0.2s;
+}
+.theme-option.active { border-color: var(--accent); }
+.theme-dot { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 6px; }
+
+/* Quotes modal */
+.quote-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+.quote-text { color: var(--text-secondary); line-height: 1.5; }
