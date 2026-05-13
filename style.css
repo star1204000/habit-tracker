@@ -138,3 +138,10 @@ header {
 .cal-day { font-size: 13px; padding: 8px 0; border-radius: 50%; }
 .cal-day.checked { background: var(--accent); color: var(--accent-text); }
 .cal-day.today { font-weight: 700; text-decoration: underline; }
+
+/* Rewards */
+.reward-label { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.reward-card { background: var(--bg-secondary); padding: 14px; border-radius: 8px; border: 1px solid var(--border-light); }
+.reward-locked-note { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+.reward-history-item { background: var(--bg-tertiary); padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 6px; }
+.reward-date { float: right; color: var(--text-muted); font-size: 11px; }

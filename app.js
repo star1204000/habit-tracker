@@ -446,7 +446,73 @@ function confirmDeleteHabit(id) {
   renderPage('habits');
   showToast('习惯已删除');
 }
-function renderRewards(container) { container.innerHTML = ''; }
+function renderRewards(container) {
+  const data = Store.get();
+  const r = data.reward;
+  const streak = Store.getActiveStreak();
+
+  let currentHtml = '';
+  if (r.locked && r.name) {
+    const progress = Math.min(streak / r.targetDays * 100, 100);
+    currentHtml = `
+      <div class="reward-current">
+        <div class="reward-label">🎯 当前奖励目标</div>
+        <div class="reward-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>连续打卡</span>
+            <span style="font-weight:600;">${r.targetDays} 天</span>
+          </div>
+          <div class="progress-bar" style="margin:8px 0;"><div class="progress-fill" style="width:${progress}%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+            <span>已打卡 ${streak} 天</span>
+            <span>奖励：${r.name}</span>
+          </div>
+          ${streak >= r.targetDays ? '<button class="btn-primary" style="margin-top:10px;" onclick="claimReward()">🎉 领取奖励</button>' : ''}
+        </div>
+      </div>
+      <div class="reward-locked-note">当前奖励未完成，暂不可设置新奖励</div>
+    `;
+  } else {
+    currentHtml = `
+      <div class="reward-current">
+        <div class="reward-label">🎯 设置新奖励</div>
+        <div class="reward-card">
+          <div style="margin-bottom:12px;">
+            <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:4px;">目标天数</label>
+            <input id="reward-days" class="modal-input" type="number" min="1" max="365" value="7">
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:4px;">奖励名称</label>
+            <input id="reward-name" class="modal-input" placeholder="例如：买一本书" maxlength="50">
+          </div>
+          <button class="btn-primary" onclick="confirmSetReward()">设置奖励</button>
+        </div>
+      </div>
+    `;
+  }
+
+  let historyHtml = '';
+  if (data.rewardHistory.length > 0) {
+    historyHtml = '<div class="reward-label" style="margin-top:20px;">📋 奖励历史</div>';
+    data.rewardHistory.slice().reverse().forEach(h => {
+      historyHtml += `<div class="reward-history-item">✅ 连续 ${h.targetDays} 天 → ${h.name} <span class="reward-date">${h.achievedAt}</span></div>`;
+    });
+  } else {
+    historyHtml = '<div style="text-align:center;padding:20px 0;color:var(--text-muted);font-size:13px;">还没有完成的奖励记录</div>';
+  }
+
+  container.innerHTML = currentHtml + historyHtml;
+}
+
+function confirmSetReward() {
+  const days = parseInt(document.getElementById('reward-days').value);
+  const name = document.getElementById('reward-name').value.trim();
+  if (!days || days < 1) { showToast('请输入有效的目标天数'); return; }
+  if (!name) { showToast('请输入奖励名称'); return; }
+  Store.setReward(days, name);
+  renderPage('rewards');
+  showToast('奖励已设置，完成前不可修改');
+}
 function renderSettings(container) { container.innerHTML = ''; }
 
 // ===== Theme =====
