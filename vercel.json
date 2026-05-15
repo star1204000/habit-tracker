@@ -3,6 +3,9 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "routes": [
+    { "src": "/sw.js", "dest": "/sw.js" },
+    { "src": "/manifest.json", "dest": "/manifest.json" },
+    { "src": "/(.*\\.(?:js|css|png|svg|json))", "dest": "/$1" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
