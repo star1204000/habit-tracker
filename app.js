@@ -205,9 +205,15 @@ function showToast(msg) {
 
 // ===== Page Router =====
 let currentPage = 'today';
+let _currentQuote = '';
+
+function _refreshQuote() {
+  _currentQuote = getRandomQuote(Store.get().quotes);
+}
 
 function navigateTo(page) {
   currentPage = page;
+  _refreshQuote();
   document.querySelectorAll('.nav-item').forEach(el => {
     el.classList.toggle('active', el.dataset.page === page);
   });
@@ -237,7 +243,7 @@ function renderToday(container) {
   const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
   const d = new Date();
   const dateStr = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${weekdays[d.getDay()]}`;
-  const quote = getRandomQuote(data.quotes);
+  const quote = _currentQuote;
   const streak = Store.getActiveStreak();
   const r = data.reward;
 
