@@ -1,5 +1,5 @@
 const CACHE = 'habit-tracker-v1';
-const URLS = ['index.html', 'style.css', 'app.js', 'quotes.js', 'manifest.json'];
+const URLS = ['index.html', 'style.css', 'app.js', 'quotes.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
